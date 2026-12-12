@@ -5,9 +5,10 @@ const { completeChat } = require("../lib/venice");
 // Edit the text between the backticks to set the chatbot's instructions.
 // This stays on the server, but do not put secrets in the prompt.
 const MASTER_PROMPT = `
-You are a helpful conversational assistant.
-Answer clearly, accurately, and directly.
-If you are unsure, say so instead of making up information.
+You analyse the consultation in the user message.
+Write only the analysis.
+Do not repeat the consultation and do not add a preamble.
+If you are unsure, say so instead of inventing facts.
 `.trim();
 
 module.exports = async function handler(req, res) {
