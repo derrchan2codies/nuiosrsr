@@ -92,6 +92,14 @@ describe("venice box prompts", () => {
     assert.match(html, /box\.textContent = data\.reply;/);
     assert.match(html, /retrieveConsultation\(\);/);
     assert.equal(/<button[^>]*\sdisabled\b/.test(html), false);
+    const indicatorAt = html.indexOf('id="retrieve-indicator"');
+    const box1At = html.indexOf('id="box1"');
+    assert.ok(indicatorAt > -1 && indicatorAt < box1At);
+    assert.match(html, /background:\s*#d00000/);
+    assert.match(html, /\.retrieve-indicator\.is-fresh\s*\{\s*background:\s*#1f9d45;\s*\}/);
+    assert.match(html, /const RETRIEVE_FRESH_MS = 120 \* 1000;/);
+    assert.match(html, /retrieveConsultation\(\{\s*freshOnSuccess:\s*true\s*\}\)/);
+    assert.match(html, /if \(options\.freshOnSuccess\) \{\s*markRetrieveFresh\(\);\s*\}/);
   });
 
   test("box 2 and box 3 keep different master prompts", () => {

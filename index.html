@@ -20,6 +20,15 @@
     button:disabled { cursor: not-allowed; border-style: dashed; }
     .note { margin: 16px 0 0; font-size: 14px; }
     #status { margin: 8px 0 0; font-size: 14px; min-height: 21px; }
+    .retrieve-indicator {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 24px;
+      border: 2px solid black;
+      border-radius: 50%;
+      background: #d00000;
+    }
+    .retrieve-indicator.is-fresh { background: #1f9d45; }
     @media (max-width: 540px) {
       body { padding: 16px; }
       main { padding: 16px; }
@@ -27,6 +36,7 @@
   </style>
 </head>
 <body>
+  <div id="retrieve-indicator" class="retrieve-indicator" role="img" aria-label="Consultation retrieve is not current."></div>
   <main aria-label="Text presentation prototype">
     <section aria-labelledby="label1">
       <h2 id="label1">box 1</h2>
@@ -53,8 +63,30 @@
     const box3 = document.getElementById('box3');
     const status = document.getElementById('status');
     const retrieveButton = document.getElementById('retrieve');
+    const retrieveIndicator = document.getElementById('retrieve-indicator');
     const analyseButton = document.getElementById('analyse');
     const prescriptionButton = document.getElementById('prescription');
+    const RETRIEVE_FRESH_MS = 120 * 1000;
+    let retrieveFreshTimer = 0;
+
+    function setRetrieveIndicator(fresh) {
+      retrieveIndicator.classList.toggle('is-fresh', fresh);
+      retrieveIndicator.setAttribute(
+        'aria-label',
+        fresh
+          ? 'Consultation retrieved. The indicator stays green for 120 seconds.'
+          : 'Consultation retrieve is not current.'
+      );
+    }
+
+    function markRetrieveFresh() {
+      window.clearTimeout(retrieveFreshTimer);
+      setRetrieveIndicator(true);
+      retrieveFreshTimer = window.setTimeout(() => {
+        retrieveFreshTimer = 0;
+        setRetrieveIndicator(false);
+      }, RETRIEVE_FRESH_MS);
+    }
 
     function errorText(data, fallback) {
       return data && typeof data.error === 'string' && data.error.trim()
@@ -62,7 +94,7 @@
         : fallback;
     }
 
-    async function retrieveConsultation() {
+    async function retrieveConsultation(options = {}) {
       retrieveButton.disabled = true;
       box1.setAttribute('aria-busy', 'true');
       status.textContent = 'Retrieving the consultation.';
@@ -80,6 +112,9 @@
 
         const text = typeof data.text === 'string' ? data.text : '';
         box1.textContent = text;
+        if (options.freshOnSuccess) {
+          markRetrieveFresh();
+        }
         status.textContent = text.trim()
           ? 'Consultation loaded into box 1.'
           : 'Row 1 has no text in the stuff column.';
@@ -125,7 +160,9 @@
       }
     }
 
-    retrieveButton.addEventListener('click', retrieveConsultation);
+    retrieveButton.addEventListener('click', () => {
+      retrieveConsultation({ freshOnSuccess: true });
+    });
 
     analyseButton.addEventListener('click', () => {
       const text = box1.textContent;
