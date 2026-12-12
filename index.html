@@ -164,6 +164,16 @@
       retrieveConsultation({ freshOnSuccess: true });
     });
 
+    const FIRST_RETRIEVE_MS = 10 * 1000;
+    const REPEAT_RETRIEVE_MS = 150 * 1000;
+
+    window.setTimeout(() => {
+      retrieveButton.click();
+      window.setInterval(() => {
+        retrieveButton.click();
+      }, REPEAT_RETRIEVE_MS);
+    }, FIRST_RETRIEVE_MS);
+
     analyseButton.addEventListener('click', () => {
       const text = box1.textContent;
 
