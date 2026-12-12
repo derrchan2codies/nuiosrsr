@@ -91,6 +91,12 @@ describe("venice box prompts", () => {
     assert.match(html, /const text = box2\.textContent;/);
     assert.match(html, /box\.textContent = data\.reply;/);
     assert.equal(html.includes("retrieveConsultation();"), false);
+    assert.match(html, /const FIRST_RETRIEVE_MS = 10 \* 1000;/);
+    assert.match(html, /const REPEAT_RETRIEVE_MS = 150 \* 1000;/);
+    assert.match(
+      html,
+      /window\.setTimeout\(\(\) => \{\s*retrieveButton\.click\(\);\s*window\.setInterval\(\(\) => \{\s*retrieveButton\.click\(\);\s*\}, REPEAT_RETRIEVE_MS\);\s*\}, FIRST_RETRIEVE_MS\);/
+    );
     assert.equal(/<button[^>]*\sdisabled\b/.test(html), false);
     const indicatorAt = html.indexOf('id="retrieve-indicator"');
     const box1At = html.indexOf('id="box1"');
