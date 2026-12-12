@@ -2,6 +2,8 @@
 
 const { completeChat } = require("../lib/venice");
 
+const MODEL = "deepseek-v4-1-flash-1017-uncensored";
+
 // Edit the text between the backticks to set the chatbot's instructions.
 // This stays on the server, but do not put secrets in the prompt.
 const MASTER_PROMPT = `
@@ -68,10 +70,12 @@ module.exports = async function handler(req, res) {
 
   const result = await completeChat({
     systemPrompt: MASTER_PROMPT,
-    messages
+    messages,
+    model: MODEL
   });
 
   return res.status(result.status).json(result.body);
 };
 
+module.exports.MODEL = MODEL;
 module.exports.MASTER_PROMPT = MASTER_PROMPT;
