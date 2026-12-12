@@ -4,6 +4,8 @@
 
 const { handleTextPrompt } = require("../lib/venice");
 
+const MODEL = "deepseek-v4-1-flash-1017-uncensored";
+
 const MASTER_PROMPT = `
 You analyse the consultation in the user message.
 Write only the analysis.
@@ -14,8 +16,10 @@ If you are unsure, say so instead of inventing facts.
 module.exports = async function handler(req, res) {
   return handleTextPrompt(req, res, {
     masterPrompt: MASTER_PROMPT,
-    emptyError: "Send the text to analyse."
+    emptyError: "Send the text to analyse.",
+    model: MODEL
   });
 };
 
+module.exports.MODEL = MODEL;
 module.exports.MASTER_PROMPT = MASTER_PROMPT;

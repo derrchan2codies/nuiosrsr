@@ -4,6 +4,8 @@
 
 const { handleTextPrompt } = require("../lib/venice");
 
+const MODEL = "deepseek-v4-1-flash-1017-uncensored";
+
 const MASTER_PROMPT = `
 You draft a prescription for a clinician to review.
 The user message is the analysis of a consultation.
@@ -16,8 +18,10 @@ If the information is not enough to name a medicine, say what is missing instead
 module.exports = async function handler(req, res) {
   return handleTextPrompt(req, res, {
     masterPrompt: MASTER_PROMPT,
-    emptyError: "Send the text for a prescription."
+    emptyError: "Send the text for a prescription.",
+    model: MODEL
   });
 };
 
+module.exports.MODEL = MODEL;
 module.exports.MASTER_PROMPT = MASTER_PROMPT;
