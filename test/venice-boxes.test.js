@@ -77,7 +77,7 @@ function mockVenice(reply, status = 200) {
 afterEach(restoreEnv);
 
 describe("venice box prompts", () => {
-  test("the page loads row 1 and replaces each box with only its answer", () => {
+  test("the page leaves box 1 empty until retrieve and replaces each box with only its answer", () => {
     const html = fs.readFileSync(
       require.resolve("../index.html"),
       "utf8"
@@ -90,7 +90,7 @@ describe("venice box prompts", () => {
     assert.match(html, /const text = box1\.textContent;/);
     assert.match(html, /const text = box2\.textContent;/);
     assert.match(html, /box\.textContent = data\.reply;/);
-    assert.match(html, /retrieveConsultation\(\);/);
+    assert.equal(html.includes("retrieveConsultation();"), false);
     assert.equal(/<button[^>]*\sdisabled\b/.test(html), false);
     const indicatorAt = html.indexOf('id="retrieve-indicator"');
     const box1At = html.indexOf('id="box1"');
