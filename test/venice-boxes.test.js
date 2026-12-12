@@ -93,6 +93,30 @@ describe("venice box prompts", () => {
     assert.equal(/<button[^>]*\sdisabled\b/.test(html), false);
   });
 
+  test("each route sets the same default model", () => {
+    const expected = "deepseek-v4-1-flash-1017-uncensored";
+
+    for (const [file, route] of [
+      ["analyse.js", analyse],
+      ["chat.js", chat],
+      ["prescription.js", prescription]
+    ]) {
+      const source = fs.readFileSync(
+        require.resolve(`../api/${file}`),
+        "utf8"
+      );
+
+      assert.match(
+        source,
+        /const MODEL = "deepseek-v4-1-flash-1017-uncensored";/
+      );
+      assert.match(source, /model:\s*MODEL/);
+      assert.equal(route.MODEL, expected);
+    }
+
+    assert.equal(MODEL, expected);
+  });
+
   test("box 2 and box 3 keep different master prompts", () => {
     assert.notEqual(analyse.MASTER_PROMPT, prescription.MASTER_PROMPT);
     assert.notEqual(analyse.MASTER_PROMPT, chat.MASTER_PROMPT);
@@ -113,7 +137,7 @@ describe("venice box prompts", () => {
     assert.equal(calls.length, 1);
     assert.equal(calls[0].url, "https://api.venice.ai/api/v1/chat/completions");
     assert.equal(calls[0].options.headers.Authorization, "Bearer test-key");
-    assert.equal(calls[0].body.model, MODEL);
+    assert.equal(calls[0].body.model, analyse.MODEL);
     assert.equal(calls[0].body.stream, false);
     assert.deepEqual(calls[0].body.messages, [
       { role: "system", content: analyse.MASTER_PROMPT },
@@ -131,6 +155,7 @@ describe("venice box prompts", () => {
 
     assert.equal(result.statusCode, 200);
     assert.equal(result.body.reply, "only the prescription");
+    assert.equal(calls[0].body.model, prescription.MODEL);
     assert.deepEqual(calls[0].body.messages, [
       { role: "system", content: prescription.MASTER_PROMPT },
       { role: "user", content: "the analysis" }
@@ -147,6 +172,7 @@ describe("venice box prompts", () => {
 
     assert.equal(result.statusCode, 200);
     assert.equal(result.body.reply, "hello back");
+    assert.equal(calls[0].body.model, chat.MODEL);
     assert.equal(calls[0].body.messages[0].content, chat.MASTER_PROMPT);
     assert.deepEqual(calls[0].body.messages[1], {
       role: "user",

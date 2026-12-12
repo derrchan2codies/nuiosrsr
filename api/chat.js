@@ -1,5 +1,7 @@
 // api/chat.js
 
+const MODEL = "deepseek-v4-1-flash-1017-uncensored";
+
 const { completeChat } = require("../lib/venice");
 
 // Edit the text between the backticks to set the chatbot's instructions.
@@ -68,10 +70,12 @@ module.exports = async function handler(req, res) {
 
   const result = await completeChat({
     systemPrompt: MASTER_PROMPT,
-    messages
+    messages,
+    model: MODEL
   });
 
   return res.status(result.status).json(result.body);
 };
 
 module.exports.MASTER_PROMPT = MASTER_PROMPT;
+module.exports.MODEL = MODEL;
