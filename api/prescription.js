@@ -7,12 +7,7 @@ const { handleTextPrompt } = require("../lib/venice");
 const MODEL = "deepseek-v4-1-flash-1017-uncensored";
 
 const MASTER_PROMPT = `
-You draft a prescription for a clinician to review.
-The user message is the analysis of a consultation.
-Use only information present in that message.
-Write only the draft prescription.
-Do not repeat the analysis and do not add a preamble.
-If the information is not enough to name a medicine, say what is missing instead of inventing one.
+In this large SOAP note you see. You will just write this single line after this question mark of? PO panadol 500mg QID for 3/7 days
 `.trim();
 
 module.exports = async function handler(req, res) {
