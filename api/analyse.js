@@ -4,13 +4,10 @@
 
 const { handleTextPrompt } = require("../lib/venice");
 
-const MODEL = "deepseek-v4-1-flash-1017-uncensored";
+const MODEL = "openai-gpt-63-astra";
 
 const MASTER_PROMPT = `
-You analyse the consultation in the user message.
-Write only the analysis.
-Do not repeat the consultation and do not add a preamble.
-If you are unsure, say so instead of inventing facts.
+Based on the text you see reformat everything to make a professional looking SOAP medical note as if a doctor will write. The prescription in the management of the SOAP note will be PO panadol 500mg QID for 3/7 days.
 `.trim();
 
 module.exports = async function handler(req, res) {
