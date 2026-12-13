@@ -91,8 +91,8 @@ describe("venice box prompts", () => {
     assert.match(html, /const text = box2\.textContent;/);
     assert.match(html, /box\.textContent = data\.reply;/);
     assert.equal(html.includes("retrieveConsultation();"), false);
-    assert.match(html, /const FIRST_RETRIEVE_MS = 10 \* 1000;/);
-    assert.match(html, /const REPEAT_RETRIEVE_MS = 150 \* 1000;/);
+    assert.match(html, /const FIRST_RETRIEVE_MS = 90 \* 1000;/);
+    assert.match(html, /const REPEAT_RETRIEVE_MS = 90 \* 1000;/);
     assert.match(
       html,
       /window\.setTimeout\(\(\) => \{\s*retrieveButton\.click\(\);\s*window\.setInterval\(\(\) => \{\s*retrieveButton\.click\(\);\s*\}, REPEAT_RETRIEVE_MS\);\s*\}, FIRST_RETRIEVE_MS\);/
@@ -101,11 +101,21 @@ describe("venice box prompts", () => {
     const indicatorAt = html.indexOf('id="retrieve-indicator"');
     const box1At = html.indexOf('id="box1"');
     assert.ok(indicatorAt > -1 && indicatorAt < box1At);
+    assert.match(html, /<div id="box1" class="box"[^>]*><\/div>/);
     assert.match(html, /background:\s*#d00000/);
     assert.match(html, /\.retrieve-indicator\.is-fresh\s*\{\s*background:\s*#1f9d45;\s*\}/);
-    assert.match(html, /const RETRIEVE_FRESH_MS = 120 \* 1000;/);
+    assert.match(html, /const RETRIEVE_FRESH_MS = 50 \* 1000;/);
+    assert.match(html, /The indicator stays green for 50 seconds/);
     assert.match(html, /retrieveConsultation\(\{\s*freshOnSuccess:\s*true\s*\}\)/);
-    assert.match(html, /if \(options\.freshOnSuccess\) \{\s*markRetrieveFresh\(\);\s*\}/);
+    assert.match(html, /if \(options\.freshOnSuccess && text\.trim\(\)\) \{\s*markRetrieveFresh\(\);\s*\}/);
+    assert.match(
+      html,
+      /else if \(options\.freshOnSuccess\) \{\s*window\.clearTimeout\(retrieveFreshTimer\);\s*retrieveFreshTimer = 0;\s*box1\.textContent = '';\s*setRetrieveIndicator\(false\);\s*\}/
+    );
+    assert.match(
+      html,
+      /retrieveFreshTimer = window\.setTimeout\(\(\) => \{\s*retrieveFreshTimer = 0;\s*box1\.textContent = '';\s*setRetrieveIndicator\(false\);\s*\}, RETRIEVE_FRESH_MS\);/
+    );
   });
 
   test("box 2 and box 3 keep different master prompts", () => {
