@@ -66,7 +66,7 @@
     const retrieveIndicator = document.getElementById('retrieve-indicator');
     const analyseButton = document.getElementById('analyse');
     const prescriptionButton = document.getElementById('prescription');
-    const RETRIEVE_FRESH_MS = 120 * 1000;
+    const RETRIEVE_FRESH_MS = 50 * 1000;
     let retrieveFreshTimer = 0;
 
     function setRetrieveIndicator(fresh) {
@@ -74,7 +74,7 @@
       retrieveIndicator.setAttribute(
         'aria-label',
         fresh
-          ? 'Consultation retrieved. The indicator stays green for 120 seconds.'
+          ? 'Consultation retrieved. The indicator stays green for 50 seconds.'
           : 'Consultation retrieve is not current.'
       );
     }
@@ -84,6 +84,7 @@
       setRetrieveIndicator(true);
       retrieveFreshTimer = window.setTimeout(() => {
         retrieveFreshTimer = 0;
+        box1.textContent = '';
         setRetrieveIndicator(false);
       }, RETRIEVE_FRESH_MS);
     }
@@ -112,8 +113,13 @@
 
         const text = typeof data.text === 'string' ? data.text : '';
         box1.textContent = text;
-        if (options.freshOnSuccess) {
+        if (options.freshOnSuccess && text.trim()) {
           markRetrieveFresh();
+        } else if (options.freshOnSuccess) {
+          window.clearTimeout(retrieveFreshTimer);
+          retrieveFreshTimer = 0;
+          box1.textContent = '';
+          setRetrieveIndicator(false);
         }
         status.textContent = text.trim()
           ? 'Consultation loaded into box 1.'
@@ -164,8 +170,8 @@
       retrieveConsultation({ freshOnSuccess: true });
     });
 
-    const FIRST_RETRIEVE_MS = 10 * 1000;
-    const REPEAT_RETRIEVE_MS = 150 * 1000;
+    const FIRST_RETRIEVE_MS = 90 * 1000;
+    const REPEAT_RETRIEVE_MS = 90 * 1000;
 
     window.setTimeout(() => {
       retrieveButton.click();
